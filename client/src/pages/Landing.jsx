@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Leaf, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { ROLE_HOME, useAuth } from '@/lib/auth.jsx';
 import { BODY_FONT, HEADING_FONT } from '@/components/GlassAuthScreen.jsx';
 import { usePublicImpact } from '@/queries/co2.js';
@@ -422,14 +422,7 @@ function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 sm:py-20 lg:px-12">
         {/* Contribution CTA */}
         <div className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B5000] text-white">
-              <Leaf className="h-6 w-6" aria-hidden />
-            </span>
-            <span className="text-3xl font-bold text-[#001F00]" style={{ fontFamily: HEADING_FONT }}>
-              Environ
-            </span>
-          </div>
+          <img src="/environ-logo.png" alt="EPCPL Environ Foundation" className="h-16 w-auto" />
           <h2
             className="mt-8 text-2xl font-semibold text-[#001F00] sm:text-[32px]"
             style={{ fontFamily: HEADING_FONT }}

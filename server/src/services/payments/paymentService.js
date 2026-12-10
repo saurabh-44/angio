@@ -298,7 +298,7 @@ export async function listSponsorOrders({ actor }) {
   if (actor.role !== 'sponsor') {
     throw HttpError.forbidden('Only sponsors can view their orders');
   }
-  const donations = await Donation.find({ donor: actor.userId }).sort({ createdAt: -1 }).lean();
+  const donations = await Donation.find({ donor: actor.userId, status: { $ne: 'failed' } }).sort({ createdAt: -1 }).lean();
   const items = await Promise.all(donations.map((d) => decorateOrder(d)));
   return { items };
 }

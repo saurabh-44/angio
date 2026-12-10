@@ -24,7 +24,6 @@ const COLS = {
     { key: 'note', label: 'Note' },
   ],
   plants: [
-    { key: 'public_code', label: 'Tree code' },
     { key: 'species', label: 'Species' },
     { key: 'status', label: 'Status' },
     { key: 'site_name', label: 'Site' },
@@ -135,7 +134,6 @@ export async function exportPlantsForAdmin({ actor, filters = {} }) {
     .lean();
 
   const rows = docs.map((p) => ({
-    public_code: p.publicCode ?? '',
     species: p.species ?? '',
     status: p.status,
     site_name: p.site?.name ?? '',
