@@ -8,6 +8,7 @@ import {
   Leaf,
   MapPin,
   Ruler,
+  Wind,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
@@ -19,7 +20,7 @@ import HealthBadge from '@/components/HealthBadge.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import { usePublicTree } from '@/queries/publicTree.js';
 import { ApiError } from '@/lib/api.js';
-import { formatDate, formatDbh, formatGeo, formatHeight, formatRelative } from '@/lib/format.js';
+import { formatCo2Tonnes, formatDate, formatDbh, formatGeo, formatHeight, formatRelative } from '@/lib/format.js';
 
 // Public no-auth verification page. Someone scans the QR sticker on a
 // tree and lands here. The data is curated server-side — no donor or
@@ -134,9 +135,14 @@ function Hero({ tree }) {
 
 function Facts({ tree }) {
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <Fact icon={CalendarDays} label="Planted on">
         {formatDate(tree.plantedAt)}
+        {tree.plantedBy && <div className="mt-1 text-xs text-muted-foreground">by {tree.plantedBy}</div>}
+      </Fact>
+      <Fact icon={Wind} label="CO₂ absorbed">
+        <span className="font-heading text-xl font-bold text-foreground">{formatCo2Tonnes(tree.co2Tonnes ?? 0)}</span>
+        <div className="mt-1 text-xs text-muted-foreground">Estimated, to date</div>
       </Fact>
       <Fact icon={MapPin} label="GPS">
         <div className="font-mono text-xs">{formatGeo(tree.geo)}</div>

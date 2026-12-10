@@ -6,6 +6,7 @@ import { Site } from '../../models/Site.js';
 import { Allocation } from '../../models/Allocation.js';
 import { HttpError } from '../../utils/httpError.js';
 import { buildWorkbook } from './excelService.js';
+import { co2KgForPlant, kgToTonnes } from '../co2/co2Service.js';
 
 // Common columns reused across exports — kept here so a rename in one
 // place propagates everywhere.
@@ -28,8 +29,11 @@ const COLS = {
     { key: 'status', label: 'Status' },
     { key: 'site_name', label: 'Site' },
     { key: 'site_address', label: 'Site address' },
+    { key: 'site_incharge', label: 'Site in-charge' },
     { key: 'donor_name', label: 'Donor' },
     { key: 'donor_email', label: 'Donor email' },
+    { key: 'price_paid', label: 'Price paid (INR)' },
+    { key: 'co2_tonnes', label: 'CO₂ absorbed (t, as of export)' },
     { key: 'volunteer_name', label: 'Planted by' },
     { key: 'planted_at', label: 'Planted at' },
     { key: 'lat', label: 'Latitude' },
@@ -126,20 +130,29 @@ export async function exportPlantsForAdmin({ actor, filters = {} }) {
   if (filters.status) filter.status = filters.status;
 
   const docs = await Plant.find(filter)
-    .populate('site', 'name address')
+    .populate({ path: 'site', select: 'name address owner', populate: { path: 'owner', select: 'name' } })
     .populate('donor', 'name email')
     .populate('plantedBy', 'name')
+    .populate('allocation', 'allocatedAmount targetPlants')
+    .populate('speciesRef', 'co2PerYearKg')
     .sort({ plantedAt: -1 })
     .limit(20_000)
     .lean();
 
+  const now = new Date();
   const rows = docs.map((p) => ({
     species: p.species ?? '',
     status: p.status,
     site_name: p.site?.name ?? '',
     site_address: p.site?.address ?? '',
+    site_incharge: p.site?.owner?.name ?? '',
     donor_name: p.donor?.name ?? '',
     donor_email: p.donor?.email ?? '',
+    // Per-tree share of the order: allocation amount ÷ trees in it.
+    price_paid: p.allocation?.targetPlants
+      ? Math.round((p.allocation.allocatedAmount / p.allocation.targetPlants) * 100) / 100
+      : '',
+    co2_tonnes: kgToTonnes(co2KgForPlant(p, now)),
     volunteer_name: p.plantedBy?.name ?? '',
     planted_at: p.plantedAt,
     lat: p.geo?.lat ?? '',

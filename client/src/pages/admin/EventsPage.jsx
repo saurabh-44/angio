@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, ChevronRight, Loader2, Plus, Search, Users } from 'lucide-react';
+import { CalendarDays, ChevronRight, Copy, Loader2, Plus, Search, Users } from 'lucide-react';
 import EmptyState from '@/components/EmptyState.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog.jsx';
 import { Button } from '@/components/ui/button.jsx';
@@ -502,6 +502,16 @@ function EventDetailSheet({ id, onClose }) {
   const [confirming, setConfirming] = useState(false);
   const ev = data?.event;
 
+  // Comma-separated so it pastes straight into Gmail/Outlook To or BCC.
+  async function copyEmails() {
+    try {
+      await navigator.clipboard.writeText(ev.accepted.map((p) => p.email).join(', '));
+      success('Emails copied', `${ev.accepted.length} ${ev.accepted.length === 1 ? 'address' : 'addresses'} on your clipboard.`);
+    } catch {
+      toastError("Couldn't copy", 'Your browser blocked clipboard access.');
+    }
+  }
+
   async function doCancel() {
     try {
       await cancel.mutateAsync(id);
@@ -546,7 +556,14 @@ function EventDetailSheet({ id, onClose }) {
             </p>
 
             <div>
-              <h3 className="text-sm font-medium text-[#001F00]">Volunteers who accepted</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-[#001F00]">Volunteers who accepted</h3>
+                {ev.accepted.length > 0 && (
+                  <Button type="button" variant="outline" size="sm" onClick={copyEmails}>
+                    <Copy className="h-3.5 w-3.5" aria-hidden /> Copy emails
+                  </Button>
+                )}
+              </div>
               {ev.accepted.length === 0 ? (
                 <p className="mt-2 text-sm text-[#1E1E1E]/50">No one has accepted yet.</p>
               ) : (
