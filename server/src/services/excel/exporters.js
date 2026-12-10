@@ -231,6 +231,10 @@ export async function exportMaintenance({ actor, filters = {} }) {
   } else if (actor.role === 'site_owner') {
     const ownSites = await Site.find({ owner: actor.userId }).select('_id').lean();
     filter.site = { $in: ownSites.map((s) => s._id) };
+    // A site filter must stay inside the owner's own sites, never replace the scope.
+    if (filters.site && !ownSites.some((s) => String(s._id) === String(filters.site))) {
+      throw HttpError.forbidden('You can only export logs from your own sites');
+    }
   } else if (actor.role === 'sponsor') {
     filter.donor = actor.userId;
   } else {
