@@ -96,7 +96,7 @@ export async function startSignup({
     const wanted = serviceCity.trim().toLowerCase();
     const match = (await listServiceCities()).find((c) => c.city.toLowerCase() === wanted);
     if (!match) throw HttpError.badRequest('Select a city from the list');
-    volunteer = { serviceCity: match.city, serviceState: match.state, purposes: [...new Set(purposes)] };
+    volunteer = { serviceCity: match.city, serviceState: match.state, purposes: purposes?.length ? [...new Set(purposes)] : null };
   }
 
   const existing = await User.findOne({ email }).select('_id').lean();

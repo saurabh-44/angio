@@ -8,8 +8,8 @@ const personName = z.string().trim().min(1).max(60);
 const phone = z.string().trim().min(4).max(32);
 
 // Public self-registration. Only 'sponsor' or 'volunteer' — any other role
-// is rejected here. Volunteers must also pick their purposes and a service
-// city (checked against live site cities in the service).
+// is rejected here. Volunteers must also pick a service city (checked
+// against live site cities in the service). Purposes are no longer asked.
 export const registerSchema = z
   .object({
     firstName: personName,
@@ -26,7 +26,6 @@ export const registerSchema = z
   .superRefine((v, ctx) => {
     if (v.role !== 'volunteer') return;
     if (!v.serviceCity) ctx.addIssue({ code: 'custom', path: ['serviceCity'], message: 'Select your city' });
-    if (!v.purposes?.length) ctx.addIssue({ code: 'custom', path: ['purposes'], message: 'Select at least one purpose' });
   });
 
 // Self-service profile edit. Only the safe fields a user owns — never role,

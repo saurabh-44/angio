@@ -53,7 +53,8 @@ export async function createDonation({ input, actor }) {
 export async function listDonations({ donor, status, assignment, page, limit, actor }) {
   const filter = { ...donorScopeFilter(actor) };
   if (donor && actor.role === 'ngo_admin') filter.donor = donor;
-  if (status) filter.status = status;
+  // Failed payments are noise in the lists; still reachable with ?status=failed.
+  filter.status = status ?? { $ne: 'failed' };
   // Assigned = the donation has at least one allocation to a site; unassigned
   // = none yet (the order still needs a site). Resolve the set of allocated
   // donation ids and constrain by membership.

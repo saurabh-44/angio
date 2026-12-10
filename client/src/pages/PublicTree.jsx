@@ -8,6 +8,7 @@ import {
   Leaf,
   MapPin,
   Ruler,
+  Wind,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
@@ -19,7 +20,7 @@ import HealthBadge from '@/components/HealthBadge.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import { usePublicTree } from '@/queries/publicTree.js';
 import { ApiError } from '@/lib/api.js';
-import { formatDate, formatDbh, formatGeo, formatHeight, formatRelative } from '@/lib/format.js';
+import { formatCo2Tonnes, formatDate, formatDbh, formatGeo, formatHeight, formatRelative } from '@/lib/format.js';
 
 // Public no-auth verification page. Someone scans the QR sticker on a
 // tree and lands here. The data is curated server-side — no donor or
@@ -83,11 +84,8 @@ function PublicHeader() {
   return (
     <header className="border-b border-border/60 bg-background/80 backdrop-blur sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] h-16 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-primary/10 text-primary">
-            <Leaf className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="font-heading text-base font-bold tracking-tight">Environ</span>
+        <Link to="/" className="inline-flex items-center">
+          <img src="/environ-logo.png" alt="EPCPL Environ Foundation" className="h-11 w-auto" />
         </Link>
         <Badge variant="success" className="hidden sm:inline-flex">
           <ShieldCheck className="h-3 w-3" aria-hidden /> Verified tree
@@ -137,9 +135,14 @@ function Hero({ tree }) {
 
 function Facts({ tree }) {
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <Fact icon={CalendarDays} label="Planted on">
         {formatDate(tree.plantedAt)}
+        {tree.plantedBy && <div className="mt-1 text-xs text-muted-foreground">by {tree.plantedBy}</div>}
+      </Fact>
+      <Fact icon={Wind} label="CO₂ absorbed">
+        <span className="font-heading text-xl font-bold text-foreground">{formatCo2Tonnes(tree.co2Tonnes ?? 0)}</span>
+        <div className="mt-1 text-xs text-muted-foreground">Estimated, to date</div>
       </Fact>
       <Fact icon={MapPin} label="GPS">
         <div className="font-mono text-xs">{formatGeo(tree.geo)}</div>

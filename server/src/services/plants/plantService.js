@@ -4,6 +4,7 @@ import { Allocation } from '../../models/Allocation.js';
 import { MaintenanceLog } from '../../models/MaintenanceLog.js';
 import { Assignment, notEnded } from '../../models/Assignment.js';
 import { HttpError } from '../../utils/httpError.js';
+import { co2KgForPlant, kgToTonnes } from '../co2/co2Service.js';
 
 // A volunteer may only record work on a site they currently hold an
 // assignment for (started, not ended) — the same "active" rule the field
@@ -279,7 +280,7 @@ export async function getPlant({ id, actor }) {
   }
   const plant = await query.lean();
   if (!plant) throw HttpError.notFound('Plant not found');
-  return plant;
+  return { ...plant, co2Tonnes: kgToTonnes(co2KgForPlant(plant)) };
 }
 
 export async function updatePlant({ id, patch, actor }) {

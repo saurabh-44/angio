@@ -13,6 +13,8 @@ import {
   Ruler,
   Sprout,
   Stethoscope,
+  User,
+  Wind,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
@@ -480,6 +482,11 @@ export default function PlantDetailPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <DetailCard icon={Sprout} label="Age">{ageFromPlantedAt(plant.plantedAt)}</DetailCard>
+                <DetailCard icon={Wind} label="CO₂ absorbed">{formatCo2Tonnes(plant.co2Tonnes ?? 0)}</DetailCard>
+                {/* Volunteers get the donor as a bare id (no PII) — show the card only when populated or unset. */}
+                {(plant.donor?.name || !plant.donor) && (
+                  <DetailCard icon={User} label="Sponsor">{plant.donor?.name ?? 'Not assigned yet'}</DetailCard>
+                )}
                 {plant.heightCm != null && (
                   <DetailCard icon={Ruler} label="Height">{formatHeight(plant.heightCm)}</DetailCard>
                 )}

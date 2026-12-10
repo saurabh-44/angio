@@ -4,6 +4,7 @@ import { Site } from '../../models/Site.js';
 import { Assignment } from '../../models/Assignment.js';
 import { env } from '../../config/env.js';
 import { HttpError } from '../../utils/httpError.js';
+import { co2KgForPlant, kgToTonnes } from '../co2/co2Service.js';
 
 // What URL goes INSIDE the QR. The phone scanner opens this in the
 // browser — we point at the public-facing client route, NOT the API,
@@ -69,6 +70,8 @@ export async function generateQrForPlant({ plantId, actor, size = 512 }) {
 export async function getPublicTreeByCode(publicCode) {
   const plant = await Plant.findOne({ publicCode })
     .populate('site', 'name address geo')
+    .populate('plantedBy', 'name')
+    .populate('speciesRef', 'co2PerYearKg')
     .lean();
   if (!plant) throw HttpError.notFound('Tree not found');
 
@@ -102,6 +105,10 @@ export async function getPublicTreeByCode(publicCode) {
     species: plant.species ?? null,
     status: plant.status,
     plantedAt: plant.plantedAt,
+    // Public page: first name only — enough to credit the planter without
+    // publishing a volunteer's full identity to anyone who scans.
+    plantedBy: plant.plantedBy?.name?.split(/\s+/)[0] || null,
+    co2Tonnes: kgToTonnes(co2KgForPlant(plant)),
     geo: plant.geo,
     plantingPhoto: plant.plantingPhoto
       ? { url: plant.plantingPhoto.url }

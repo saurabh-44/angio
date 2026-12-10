@@ -9,17 +9,9 @@ import { cn } from '@/lib/utils';
 import { useServiceCities } from '@/queries/sites.js';
 import { Field, FieldWrap, GlassAuthScreen, PasswordField, inputCls } from '@/components/GlassAuthScreen.jsx';
 
-// Must match VOLUNTEER_PURPOSES on the server.
-const PURPOSES = [
-  { value: 'plantation', label: 'Tree plantation' },
-  { value: 'maintenance', label: 'Tree care / maintenance' },
-  { value: 'events', label: 'Events & awareness drives' },
-  { value: 'other', label: 'Other' },
-];
-
 // Figma "Create Account". The account is created only after the email OTP is
 // verified. `?as=volunteer` (the landing "Become a Volunteer" button) turns it
-// into the volunteer sign-up: same fields plus purposes and a service city.
+// into the volunteer sign-up: same fields plus a service city.
 export default function Register() {
   const [searchParams] = useSearchParams();
   const isVolunteer = searchParams.get('as') === 'volunteer';
@@ -49,7 +41,6 @@ export default function Register() {
         ...(isVolunteer && {
           role: 'volunteer',
           serviceCity: values.serviceCity,
-          purposes: values.purposes,
         }),
       });
       if (res?.requiresOtp) {
@@ -128,7 +119,7 @@ export default function Register() {
               <select
                 defaultValue=""
                 {...register('gender', { required: 'Required' })}
-                className={cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [&>option]:text-black')}
+                className={cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [color-scheme:light] [&>option]:bg-white [&>option]:text-black')}
               >
                 <option value="" disabled>
                   Gender
@@ -200,7 +191,7 @@ export default function Register() {
                   <select
                     defaultValue=""
                     {...register('serviceCity', { required: 'Select your city' })}
-                    className={cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [&>option]:text-black')}
+                    className={cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [color-scheme:light] [&>option]:bg-white [&>option]:text-black')}
                   >
                     <option value="" disabled>
                       {loadingCities ? 'Loading cities…' : cities.length ? 'Service City*' : 'No cities available yet'}
@@ -226,25 +217,6 @@ export default function Register() {
                 className={cn(inputCls, 'min-w-0 cursor-default')}
               />
 
-              <fieldset className="col-span-2">
-                <legend className="text-base text-white/70">Why do you want to volunteer?*</legend>
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {PURPOSES.map((p) => (
-                    <label key={p.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-white">
-                      <input
-                        type="checkbox"
-                        value={p.value}
-                        {...register('purposes', {
-                          validate: (v) => (Array.isArray(v) && v.length > 0) || 'Select at least one',
-                        })}
-                        className="h-4 w-4 accent-white"
-                      />
-                      {p.label}
-                    </label>
-                  ))}
-                </div>
-                {errors.purposes && <p className="mt-1.5 text-xs text-red-200">{errors.purposes.message}</p>}
-              </fieldset>
             </>
           )}
         </div>

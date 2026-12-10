@@ -3,7 +3,6 @@ import { Leaf } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ROLE_LABEL, useAuth } from '@/lib/auth.jsx';
 import { NAV_BY_ROLE } from '@/app/navConfig.js';
-import { HEADING_FONT } from '@/components/GlassAuthScreen.jsx';
 
 // Two presentations of the same nav:
 //   collapsed  → desktop icon rail (Figma): floating pill icons, active one
@@ -53,18 +52,9 @@ export default function Sidebar({ onNavigate, collapsed }) {
   return (
     <nav className="flex h-full flex-col bg-white pl-[env(safe-area-inset-left)]">
       <div className="px-6 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <div className="inline-flex items-center gap-2.5">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#0B5000] text-white">
-            <Leaf className="h-5 w-5" aria-hidden />
-          </span>
-          <div>
-            <div className="text-base font-bold text-[#001F00]" style={{ fontFamily: HEADING_FONT }}>
-              Environ
-            </div>
-            <div className="text-[11px] uppercase tracking-widest text-muted-foreground">
-              {ROLE_LABEL[role] ?? 'Member'}
-            </div>
-          </div>
+        <img src="/environ-logo.png" alt="EPCPL Environ Foundation" className="h-12 w-auto" />
+        <div className="mt-1 text-[11px] uppercase tracking-widest text-muted-foreground">
+          {ROLE_LABEL[role] ?? 'Member'}
         </div>
       </div>
 
