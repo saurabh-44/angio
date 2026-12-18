@@ -16,6 +16,7 @@ import {
   updateAllocation,
   updateDonation,
 } from '../services/donations/donationService.js';
+import { buildDonationReceipt } from '../services/donations/receiptService.js';
 
 export async function postDonation(req, res) {
   const input = createDonationSchema.parse(req.body);
@@ -32,6 +33,14 @@ export async function getDonations(req, res) {
 export async function getDonationById(req, res) {
   const donation = await getDonation({ id: req.params.id, actor: req.auth });
   res.json({ donation });
+}
+
+export async function getDonationReceiptPdf(req, res) {
+  const pdf = await buildDonationReceipt({ id: req.params.id, actor: req.auth });
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="donation-receipt-${req.params.id.slice(-6)}.pdf"`);
+  res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+  pdf.pipe(res);
 }
 
 export async function patchDonation(req, res) {

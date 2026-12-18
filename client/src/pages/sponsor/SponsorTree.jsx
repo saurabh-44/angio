@@ -774,16 +774,23 @@ function OrderPlacedStep({ placed, onContributeAgain, onExit }) {
       </div>
 
       {/* Actions */}
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <button type="button" onClick={onContributeAgain} className={blueBtn}>
           Contribute Again
         </button>
+        <DownloadLink
+          href={`/api/donations/${placed.orderId}/receipt.pdf`}
+          filename={`donation-receipt-${placed.orderId?.slice(-6)}.pdf`}
+          className={blueBtn}
+        >
+          Download Receipt
+        </DownloadLink>
         <DownloadLink
           href="/api/certificates/plantation.pdf"
           filename="plantation-report.pdf"
           className={blueBtn}
         >
-          Download PDF
+          Download Certificate
         </DownloadLink>
       </div>
     </div>
