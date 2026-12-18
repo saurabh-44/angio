@@ -5,6 +5,7 @@ import {
   Camera,
   ChevronRight,
   Cloud,
+  Download,
   Droplets,
   HandCoins,
   MapPin,
@@ -12,6 +13,7 @@ import {
   SlidersHorizontal,
   TreePine,
 } from 'lucide-react';
+import DownloadLink from '@/components/DownloadLink.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import { Button } from '@/components/ui/button.jsx';
 import { Skeleton } from '@/components/ui/skeleton.jsx';
@@ -232,6 +234,16 @@ function OrderReportSheet({ order, onClose }) {
               </dd>
             </div>
           </dl>
+
+          {order.paymentStatus === 'paid' && (
+            <DownloadLink
+              href={`/api/donations/${order.id}/receipt.pdf`}
+              filename={`donation-receipt-${order.id.slice(-6)}.pdf`}
+              className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#001F00] px-6 py-4 text-base font-medium text-[#F8FDFF] transition-colors hover:bg-[#0B5000] disabled:opacity-60"
+            >
+              <Download className="h-5 w-5" aria-hidden /> Download Receipt
+            </DownloadLink>
+          )}
 
           <div className="space-y-2.5">
             <p className="text-xs font-medium uppercase tracking-widest text-[#1E1E1E]/50">

@@ -223,6 +223,28 @@ test('access token expires per JWT_ACCESS_TTL_MIN', () => {
     `token TTL must be ${expectedTtlSec}s, got ${decoded.exp - decoded.iat}`);
 });
 
+// --- donation receipt ---
+
+test('receipt amount in words uses Indian numbering', async () => {
+  const { amountInWords } = await import('../src/services/donations/receiptService.js');
+  assert.equal(amountInWords(0), 'Rupees Zero Only');
+  assert.equal(amountInWords(500), 'Rupees Five Hundred Only');
+  assert.equal(amountInWords(1019), 'Rupees One Thousand Nineteen Only');
+  assert.equal(amountInWords(150000.5), 'Rupees One Lakh Fifty Thousand and Fifty Paise Only');
+  assert.equal(
+    amountInWords(12345678),
+    'Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight Only',
+  );
+});
+
+test('receipt number is stable and uses the IST day', async () => {
+  const { receiptNumber } = await import('../src/services/donations/receiptService.js');
+  // 2026-12-16T20:00Z is already 17 Dec in India.
+  const seconds = Date.UTC(2026, 11, 16, 20) / 1000;
+  const id = new Types.ObjectId(`${seconds.toString(16)}0000000000abcdef`);
+  assert.equal(receiptNumber(id), 'EEF/20261217/ABCDEF');
+});
+
 // --- run ---
 
 async function main() {
