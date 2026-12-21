@@ -6,17 +6,15 @@ import { ROLE_HOME, useAuth } from '@/lib/auth.jsx';
 import { useToast } from '@/components/ui/toast.jsx';
 import { ApiError } from '@/lib/api.js';
 import { cn } from '@/lib/utils';
-import { useServiceCities } from '@/queries/sites.js';
+import { INDIAN_STATES, INDIA_STATES_CITIES } from '@/lib/indiaStatesCities.js';
 import { Field, FieldWrap, GlassAuthScreen, PasswordField, inputCls } from '@/components/GlassAuthScreen.jsx';
 
 // Figma "Create Account". The account is created only after the email OTP is
 // verified. `?as=volunteer` (the landing "Become a Volunteer" button) turns it
-// into the volunteer sign-up: same fields plus a service city.
+// into the volunteer sign-up: same fields plus a service state and city.
 export default function Register() {
   const [searchParams] = useSearchParams();
   const isVolunteer = searchParams.get('as') === 'volunteer';
-  const { data: citiesData, isLoading: loadingCities } = useServiceCities();
-  const cities = citiesData?.items ?? [];
   const { register: registerAccount } = useAuth();
   const { error: toastError } = useToast();
   const navigate = useNavigate();
@@ -25,6 +23,7 @@ export default function Register() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
 
@@ -40,6 +39,7 @@ export default function Register() {
         password: values.password,
         ...(isVolunteer && {
           role: 'volunteer',
+          serviceState: values.serviceState,
           serviceCity: values.serviceCity,
         }),
       });
@@ -61,8 +61,9 @@ export default function Register() {
   const dobField = register('dob', { required: 'Required' });
   const dob = watch('dob');
   const today = new Date().toISOString().slice(0, 10);
-  const serviceCity = watch('serviceCity');
-  const serviceState = cities.find((c) => c.city === serviceCity)?.state;
+  const serviceState = watch('serviceState');
+  const stateCities = INDIA_STATES_CITIES[serviceState] ?? [];
+  const selectCls = cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [color-scheme:light] [&>option]:bg-white [&>option]:text-black');
 
   return (
     <GlassAuthScreen
@@ -185,20 +186,25 @@ export default function Register() {
 
           {isVolunteer && (
             <>
-              {/* Service city — only cities that have a site; state follows from it. */}
-              <FieldWrap error={errors.serviceCity}>
+              {/* Service state first, then a city in that state. */}
+              <FieldWrap error={errors.serviceState}>
                 <div className="relative">
                   <select
                     defaultValue=""
-                    {...register('serviceCity', { required: 'Select your city' })}
-                    className={cn(inputCls, 'min-w-0 cursor-pointer appearance-none pr-6 [color-scheme:light] [&>option]:bg-white [&>option]:text-black')}
+                    aria-label="State"
+                    {...register('serviceState', {
+                      required: 'Select your state',
+                      // A city from the old state is no longer valid.
+                      onChange: () => setValue('serviceCity', ''),
+                    })}
+                    className={selectCls}
                   >
                     <option value="" disabled>
-                      {loadingCities ? 'Loading cities…' : cities.length ? 'Service City*' : 'No cities available yet'}
+                      State*
                     </option>
-                    {cities.map((c) => (
-                      <option key={c.city} value={c.city}>
-                        {c.city}
+                    {INDIAN_STATES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
                       </option>
                     ))}
                   </select>
@@ -208,14 +214,30 @@ export default function Register() {
                   />
                 </div>
               </FieldWrap>
-              <input
-                readOnly
-                tabIndex={-1}
-                aria-label="State"
-                placeholder="State"
-                value={serviceState ?? ''}
-                className={cn(inputCls, 'min-w-0 cursor-default')}
-              />
+              <FieldWrap error={errors.serviceCity}>
+                <div className="relative">
+                  <select
+                    defaultValue=""
+                    aria-label="City"
+                    disabled={!serviceState}
+                    {...register('serviceCity', { required: 'Select your city' })}
+                    className={cn(selectCls, 'disabled:cursor-not-allowed disabled:opacity-60')}
+                  >
+                    <option value="" disabled>
+                      {serviceState ? 'City*' : 'Select state first'}
+                    </option>
+                    {stateCities.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-0 top-1 h-4 w-4 text-white/70"
+                    aria-hidden
+                  />
+                </div>
+              </FieldWrap>
 
             </>
           )}
