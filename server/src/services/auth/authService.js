@@ -7,7 +7,7 @@ import { assertNotLocked, recordFailedLogin, resetLoginAttempts } from './loginL
 import { sendMail } from '../../config/mail.js';
 import { passwordChangedTemplate } from '../../mail/templates/passwordChanged.js';
 import { logger } from '../../utils/logger.js';
-import { INDIA_STATES_CITIES } from '../../data/indiaStatesCities.js';
+import { INDIAN_STATES, INDIA_STATES_CITIES } from '../../data/indiaStatesCities.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -94,6 +94,11 @@ export async function startSignup({
 }) {
   let volunteer = { serviceCity: null, serviceState: null, purposes: null };
   if (role === 'volunteer') {
+    // Older app builds send only a city: accept it when exactly one state has it.
+    if (!serviceState) {
+      const states = INDIAN_STATES.filter((s) => INDIA_STATES_CITIES[s].includes(serviceCity));
+      if (states.length === 1) [serviceState] = states;
+    }
     if (!INDIA_STATES_CITIES[serviceState]?.includes(serviceCity)) {
       throw HttpError.badRequest('Select a state and a city from the list');
     }

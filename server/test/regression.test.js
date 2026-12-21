@@ -253,10 +253,11 @@ test('server and client state/city lists match', async () => {
   assert.deepEqual(server.INDIA_STATES_CITIES, client.INDIA_STATES_CITIES);
 });
 
-test('volunteer sign-up needs both state and city', async () => {
+test('volunteer sign-up needs a city', async () => {
   const { registerSchema } = await import('../src/validation/authSchemas.js');
   const base = { firstName: 'A', lastName: 'B', email: 'a@b.test', phone: '9999999999', password: 'password1', role: 'volunteer' };
-  assert.equal(registerSchema.safeParse({ ...base, serviceCity: 'Surat' }).success, false);
+  // City-only is let through for older app builds; the service resolves the state.
+  assert.equal(registerSchema.safeParse({ ...base, serviceCity: 'Surat' }).success, true);
   assert.equal(registerSchema.safeParse({ ...base, serviceState: 'Gujarat' }).success, false);
   assert.equal(registerSchema.safeParse({ ...base, serviceState: 'Gujarat', serviceCity: 'Surat' }).success, true);
 });

@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { listServiceCities } from '../services/sites/siteService.js';
 
-// No-auth public route. The volunteer sign-up form's city dropdown reads
-// from here — city/state names only, nothing else about the sites.
+// No-auth public route: cities that have a site. The web form no longer uses
+// it (it has a fixed India list); kept for older app builds that still do.
 export const publicServiceCitiesRouter = Router();
 
 publicServiceCitiesRouter.get(

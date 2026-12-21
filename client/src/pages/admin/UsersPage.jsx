@@ -54,7 +54,8 @@ import {
   useUpdateUser,
   useUsers,
 } from '@/queries/users.js';
-import { useServiceCities, useSites } from '@/queries/sites.js';
+import { useSites } from '@/queries/sites.js';
+import { INDIAN_STATES, INDIA_STATES_CITIES } from '@/lib/indiaStatesCities.js';
 import { ApiError } from '@/lib/api.js';
 import { formatDate } from '@/lib/format.js';
 import { cn } from '@/lib/utils';
@@ -111,7 +112,6 @@ export default function UsersPage() {
   const [purpose, setPurpose] = useState('');
   const [unassigned, setUnassigned] = useState(false);
   const isVolunteerFilter = role === 'volunteer';
-  const { data: citiesData } = useServiceCities();
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [confirmingDelete, setConfirmingDelete] = useState(null);
@@ -175,10 +175,14 @@ export default function UsersPage() {
               className={FILTER_SELECT}
             >
               <option value="">All cities</option>
-              {(citiesData?.items ?? []).map((c) => (
-                <option key={c.city} value={c.city}>
-                  {c.city}
-                </option>
+              {INDIAN_STATES.map((s) => (
+                <optgroup key={s} label={s}>
+                  {INDIA_STATES_CITIES[s].map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <select

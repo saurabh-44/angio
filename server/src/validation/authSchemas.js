@@ -9,7 +9,8 @@ const phone = z.string().trim().min(4).max(32);
 
 // Public self-registration. Only 'sponsor' or 'volunteer' — any other role
 // is rejected here. Volunteers must also pick a state and a city in it
-// (checked against the India list in the service). Purposes are no longer asked.
+// (checked against the India list in the service; older app builds that send
+// only a city get its state looked up there). Purposes are no longer asked.
 export const registerSchema = z
   .object({
     firstName: personName,
@@ -26,7 +27,6 @@ export const registerSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.role !== 'volunteer') return;
-    if (!v.serviceState) ctx.addIssue({ code: 'custom', path: ['serviceState'], message: 'Select your state' });
     if (!v.serviceCity) ctx.addIssue({ code: 'custom', path: ['serviceCity'], message: 'Select your city' });
   });
 
