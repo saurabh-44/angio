@@ -76,8 +76,12 @@ function HeroNav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1.5rem,calc(env(safe-area-inset-top)+0.75rem))] sm:px-6">
-        {/* Left spacer keeps the pill nav centred on desktop. */}
-        <div className="hidden flex-1 md:block" />
+        {/* Logo on the left; flex-1 keeps the pill nav centred on desktop. */}
+        <div className="hidden flex-1 md:block">
+          <Link to="/" className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-xl shadow-black/10">
+            <img src="/environ-logo.png" alt="EPCPL Environ Foundation" className="h-10 w-auto" />
+          </Link>
+        </div>
 
         {/* Centered pill nav. The Login CTA lives inside the pill (desktop)
             as a premium gradient button. */}

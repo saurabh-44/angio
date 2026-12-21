@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { Leaf } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ROLE_LABEL, useAuth } from '@/lib/auth.jsx';
 import { NAV_BY_ROLE } from '@/app/navConfig.js';
@@ -18,9 +17,9 @@ export default function Sidebar({ onNavigate, collapsed }) {
         <NavLink
           to={`/${role?.startsWith('ngo') ? 'admin' : role ?? ''}`}
           aria-label="Home"
-          className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0B5000] text-white"
+          className="grid h-11 w-11 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-[#E2E8F0]"
         >
-          <Leaf className="h-5 w-5" aria-hidden />
+          <img src="/environ-mark.png" alt="EPCPL Environ Foundation" className="h-8 w-8" />
         </NavLink>
         <ul className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto">
           {items.map((item) => (

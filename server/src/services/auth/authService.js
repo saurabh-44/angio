@@ -7,7 +7,7 @@ import { assertNotLocked, recordFailedLogin, resetLoginAttempts } from './loginL
 import { sendMail } from '../../config/mail.js';
 import { passwordChangedTemplate } from '../../mail/templates/passwordChanged.js';
 import { logger } from '../../utils/logger.js';
-import { listServiceCities } from '../sites/siteService.js';
+import { INDIA_STATES_CITIES } from '../../data/indiaStatesCities.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -88,15 +88,16 @@ export async function startSignup({
   dob,
   gender,
   role = 'sponsor',
+  serviceState,
   serviceCity,
   purposes,
 }) {
   let volunteer = { serviceCity: null, serviceState: null, purposes: null };
   if (role === 'volunteer') {
-    const wanted = serviceCity.trim().toLowerCase();
-    const match = (await listServiceCities()).find((c) => c.city.toLowerCase() === wanted);
-    if (!match) throw HttpError.badRequest('Select a city from the list');
-    volunteer = { serviceCity: match.city, serviceState: match.state, purposes: purposes?.length ? [...new Set(purposes)] : null };
+    if (!INDIA_STATES_CITIES[serviceState]?.includes(serviceCity)) {
+      throw HttpError.badRequest('Select a state and a city from the list');
+    }
+    volunteer = { serviceCity, serviceState, purposes: purposes?.length ? [...new Set(purposes)] : null };
   }
 
   const existing = await User.findOne({ email }).select('_id').lean();

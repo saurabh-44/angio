@@ -8,8 +8,8 @@ const personName = z.string().trim().min(1).max(60);
 const phone = z.string().trim().min(4).max(32);
 
 // Public self-registration. Only 'sponsor' or 'volunteer' — any other role
-// is rejected here. Volunteers must also pick a service city (checked
-// against live site cities in the service). Purposes are no longer asked.
+// is rejected here. Volunteers must also pick a state and a city in it
+// (checked against the India list in the service). Purposes are no longer asked.
 export const registerSchema = z
   .object({
     firstName: personName,
@@ -20,11 +20,13 @@ export const registerSchema = z
     dob: z.coerce.date().optional(),
     gender: z.enum(GENDERS).optional(),
     role: z.enum(['sponsor', 'volunteer']).default('sponsor'),
+    serviceState: z.string().trim().min(1).max(120).optional(),
     serviceCity: z.string().trim().min(1).max(120).optional(),
     purposes: z.array(z.enum(VOLUNTEER_PURPOSES)).min(1).max(VOLUNTEER_PURPOSES.length).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.role !== 'volunteer') return;
+    if (!v.serviceState) ctx.addIssue({ code: 'custom', path: ['serviceState'], message: 'Select your state' });
     if (!v.serviceCity) ctx.addIssue({ code: 'custom', path: ['serviceCity'], message: 'Select your city' });
   });
 
